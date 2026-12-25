@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101312">
+  <link rel="icon" type="image/svg+xml" href="assets/ak-favicon.svg">
+  <title>Welcome — Abhinav Kumar</title>
+  <style>
+    :root{color-scheme:dark;--bg:#101312;--ink:#f0f3eb;--muted:#a3ada4;--accent:#c4f76b;--line:#35432e}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100svh;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:hidden}
+    body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 40%,#263423 0%,transparent 62%),linear-gradient(#b7df8a0b 1px,transparent 1px),linear-gradient(90deg,#b7df8a0b 1px,transparent 1px);background-size:auto,36px 36px,36px 36px}
+    .screen{position:relative;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 20px 45px;text-align:center}
+    .brand{position:absolute;top:24px;left:clamp(20px,5vw,75px);display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.04em}
+    .mark{display:grid;place-items:center;width:39px;height:39px;border:1px solid #78984c;border-radius:13px;background:#253321;color:var(--accent);font-size:15px}
+    .scene{position:relative;width:min(520px,85vw);height:clamp(210px,36vh,370px);margin:20px auto 0;isolation:isolate}
+    canvas{width:100%;height:100%;display:block}
+    .figure{position:absolute;top:4px;left:0;color:var(--muted);font:10px ui-monospace,monospace;letter-spacing:.14em}
+    .eyebrow{font:600 11px ui-monospace,monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--accent)}
+    h1{font-size:clamp(44px,7.5vw,104px);line-height:.95;letter-spacing:-.075em;margin:15px 0}
+    h1 span{color:var(--accent)}
+    p{color:var(--muted);font-size:clamp(15px,1.7vw,20px);line-height:1.6;max-width:530px;margin:0 auto}
+    .enter{display:inline-flex;align-items:center;gap:12px;background:var(--accent);color:#17210e;border-radius:99px;padding:14px 24px;text-decoration:none;font-weight:750;margin-top:23px;transition:transform .2s;touch-action:none;user-select:none}
+    .screen{transition:transform .65s cubic-bezier(.65,0,.2,1),opacity .65s ease}
+    body.entering .screen{transform:translateY(-100vh);opacity:0;pointer-events:none}
+    .swipe-hint{font-size:12px;color:var(--muted);margin-top:9px}
+    .enter:hover{transform:translateY(-3px)}
+    .swipe-indicator{position:relative;width:42px;height:34px;overflow:hidden;display:grid;place-items:center;color:var(--accent)}
+    .swipe-indicator svg{width:28px;height:24px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;animation:swipeArrow 1.5s ease-in-out infinite}
+    @keyframes swipeArrow{0%,100%{transform:translateY(6px);opacity:.65}45%{transform:translateY(-6px);opacity:1}65%{transform:translateY(-4px)}}
+    .timer{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);width:min(260px,75vw)}
+    .swipe-zone{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 12px 10px;touch-action:none;user-select:none;cursor:grab;color:var(--muted);font:11px ui-monospace,monospace;width:fit-content;margin-inline:auto}
+    .swipe-zone:active{cursor:grabbing}
+    .swipe-zone.drag-active svg{animation:none}
+    .screen{padding-bottom:150px}
+    .track{height:3px;border-radius:8px;background:var(--line);overflow:hidden}
+    .fill{height:100%;width:0;background:var(--accent)}
+    .timer-row{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font:11px ui-monospace,monospace;margin-top:8px}
+    button{border:0;background:none;color:var(--accent);font:inherit;cursor:pointer}
+    :focus-visible{outline:2px solid var(--accent);outline-offset:5px}
+    @media(max-height:620px){.brand{position:static;align-self:flex-start}.scene{height:150px;margin-top:0}.screen{padding:15px 20px 125px}}
+    @media(prefers-reduced-motion:reduce){.enter{transition:none}.swipe-indicator svg{animation:none}}
+  </style>
+</head>
+<body>
+  <main class="screen">
+    <div class="brand"><span class="mark">AK</span> Abhinav<span style="color:var(--accent)">.</span></div>
+    <div class="scene">
+      <span class="figure">FIG. 01 / WIRE STUDY</span>
+      <canvas id="form" aria-hidden="true"></canvas>
+    </div>
+    <div class="eyebrow">Developer portfolio</div>
+    <h1>Welcome<span>.</span></h1>
+    <p>Explore the projects, ideas and technical journey of Abhinav Kumar.</p>
+    <a class="enter" href="portfolio.html">Enter portfolio <span aria-hidden="true">↗</span></a>
+    <div class="timer" id="timer">
+      <div class="track" aria-hidden="true"><div class="fill" id="fill"></div></div>
+      <div class="timer-row"><span id="status">Opening in 8s</span><button id="pause" type="button">Pause</button></div>
+      <button type="button" class="swipe-zone" id="swipe-zone" aria-label="Swipe up or activate to enter portfolio">
+        <span class="swipe-indicator" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m4 16 8-8 8 8"/></svg></span>
+        <span>Swipe up to enter</span>
+      </button>
+    </div>
+  </main>
+  <script>
+    const canvas=document.getElementById("form"),ctx=canvas.getContext("2d");
+    const reduced=matchMedia("(prefers-reduced-motion: reduce)");
+    const points=[],edges=[],tau=2*Math.PI,N=140,M=9;
+    const norm=v=>{const n=Math.hypot(...v)||1;return v.map(x=>x/n)};
+    const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+    const center=t=>[(1.65+.62*Math.cos(3*t))*Math.cos(2*t),(1.65+.62*Math.cos(3*t))*Math.sin(2*t),.62*Math.sin(3*t)];
+    for(let i=0;i<N;i++){
+      const t=i/N*tau,c=center(t),next=center(t+.001),v=norm(next.map((x,k)=>x-c[k]));
+      const n=norm(cross(v,[0,0,1])),b=norm(cross(v,n));
+      for(let j=0;j<M;j++){
+        const a=j/M*tau;
+        points.push(c.map((x,k)=>x+.24*(n[k]*Math.cos(a)+b[k]*Math.sin(a))));
+        const p=i*M+j;
+        edges.push([p,((i+1)%N)*M+j],[p,i*M+(j+1)%M]);
+      }
+    }
+    let w=0,h=0,angle=.25,last=0,frame=0;
+    function draw(){
+      ctx.clearRect(0,0,w,h);
+      const s=Math.min(w*.20,h*.19),a=angle,b=angle*.7+.55,c=.25+angle*.23;
+      const ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b),cc=Math.cos(c),sc=Math.sin(c);
+      const p=points.map(([x,y,z])=>{
+        const y1=y*ca-z*sa,z1=y*sa+z*ca,x2=x*cb+z1*sb,z2=-x*sb+z1*cb;
+        const f=7/(7+z2);
+        return [w/2+(x2*cc-y1*sc)*s*f,h/2+(x2*sc+y1*cc)*s*f,z2];
+      });
+      for(const [i,j] of edges){
+        const a=p[i],b=p[j],l=Math.max(0,Math.min(1,(2.5-(a[2]+b[2])/2)/5));
+        ctx.strokeStyle='rgba('+Math.round(110+l*86)+','+Math.round(163+l*84)+','+Math.round(65+l*43)+','+(.18+l*.68)+')';
+        ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
+      }
+    }
+    function resize(){
+      const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);
+      w=r.width;h=r.height;canvas.width=w*d;canvas.height=h*d;ctx.setTransform(d,0,0,d,0,0);ctx.lineWidth=.85;draw();
+    }
+    function animate(t){
+      if(reduced.matches||document.hidden){frame=0;last=0;return}
+      if(!last)last=t;
+      if(t-last>=32){angle+=Math.min(t-last,50)*.00024;last=t;draw()}
+      frame=requestAnimationFrame(animate);
+    }
+    function start(){if(!frame&&!reduced.matches&&!document.hidden){last=0;frame=requestAnimationFrame(animate)}}
+    function stop(){cancelAnimationFrame(frame);frame=0;last=0}
+    new ResizeObserver(resize).observe(canvas);
+    document.addEventListener("visibilitychange",()=>{if(document.hidden)stop();else start()});
+    reduced.addEventListener("change",()=>{stop();draw();start()});
+    resize();start();
+    const duration=8000,fill=document.getElementById("fill"),status=document.getElementById("status"),pause=document.getElementById("pause");
+    let remaining=duration,paused=reduced.matches,previous=performance.now();
+    let entering=false,swiping=null;
+    const enter=document.querySelector(".enter"),zone=document.getElementById("swipe-zone");
+    function openPortfolio(){
+      if(entering)return;
+      entering=true;
+      document.body.classList.add("entering");
+      setTimeout(()=>location.href="portfolio.html",reduced.matches?0:650);
+    }
+    addEventListener("pageshow",e=>{
+      if(!e.persisted)return;
+      entering=false;swiping=null;document.body.classList.remove("entering");
+      remaining=duration;previous=performance.now();
+      if(paused)status.textContent="Auto-open paused";
+      requestAnimationFrame(update);
+    });
+    enter.addEventListener("click",e=>{e.preventDefault();openPortfolio()});
+    zone.addEventListener("click",()=>{if(!swiping)openPortfolio()});
+    zone.addEventListener("pointerdown",e=>{
+      if(e.button!==0)return;
+      swiping={id:e.pointerId,y:e.clientY};zone.setPointerCapture(e.pointerId);
+      zone.classList.add("drag-active");
+    });
+    zone.addEventListener("pointermove",e=>{
+      if(!swiping||swiping.id!==e.pointerId)return;
+      if(swiping.y-e.clientY>30){swiping=null;zone.classList.remove("drag-active");openPortfolio()}
+    });
+    zone.addEventListener("pointerup",e=>{
+      if(!swiping||swiping.id!==e.pointerId)return;
+      const distance=swiping.y-e.clientY;swiping=null;zone.classList.remove("drag-active");
+      if(distance>35)openPortfolio();
+    });
+    for(const event of ["pointercancel","lostpointercapture"])zone.addEventListener(event,()=>{swiping=null;zone.classList.remove("drag-active")});
+    function update(){
+      const now=performance.now();
+      if(!paused&&!document.hidden&&!swiping&&!entering)remaining=Math.max(0,remaining-(now-previous));
+      previous=now;fill.style.width=(1-remaining/duration)*100+"%";
+      status.textContent=paused?"Auto-open paused":"Opening in "+Math.ceil(remaining/1000)+"s";
+      if(remaining<=0){openPortfolio();return}
+      requestAnimationFrame(update);
+    }
+    pause.textContent=paused?"Resume":"Pause";
+    pause.addEventListener("click",()=>{paused=!paused;previous=performance.now();pause.textContent=paused?"Resume":"Pause"});
+    document.addEventListener("visibilitychange",()=>{previous=performance.now()});
+    requestAnimationFrame(update);
+  </script>
+</body>
+</html>
